@@ -1,0 +1,44 @@
+services:
+  mytb:
+    ports: !override
+      - "127.0.0.1:8080:9090"
+    environment:
+      TB_QUEUE_RABBIT_MQ_USERNAME: "${RABBITMQ_USER:?Required}"
+      TB_QUEUE_RABBIT_MQ_PASSWORD: "${RABBITMQ_PASSWORD:?Required}"
+
+      # SNMP is not required for the SSO lab.
+      SNMP_ENABLED: "false"
+
+  rabbitmq:
+    ports: !reset []
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER:?Required}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:?Required}"
+
+  minio:
+    ports: !reset []
+
+  node-red:
+    ports: !reset []
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    container_name: keycloak_hua
+    restart: unless-stopped
+    command: start-dev
+    ports:
+      - "127.0.0.1:8180:8180"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KEYCLOAK_ADMIN_USER:?Required}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:?Required}"
+      KC_HOSTNAME: "http://keycloak.test:8180"
+      KC_HTTP_PORT: "8180"
+    networks:
+      default:
+        aliases:
+          - keycloak.test
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+
+volumes:
+  keycloak_data:
